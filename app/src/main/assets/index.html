@@ -20,14 +20,14 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .widget{padding:0 8px 18px}
 .wclock{font-size:clamp(56px,18vw,84px);font-weight:300;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
 .wdate{color:var(--muted);font-size:16px;margin-top:6px;text-transform:capitalize}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:auto;align-content:start;gap:26px 4px;padding-top:6px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:auto;align-content:start;gap:22px 6px;padding-top:6px}
 .app{background:none;border:0;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;cursor:pointer;padding:0;min-width:0}
-.ico{width:min(15.5vw,64px);height:min(15.5vw,64px);border-radius:20px;display:grid;place-items:center;background:linear-gradient(150deg,color-mix(in srgb,var(--c,#2a2d44) 70%,#fff) 0%,var(--c,#2a2d44) 100%);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);flex:none}
-.ico svg{width:50%;height:50%;color:#fff;stroke-width:2}
+.ico{width:min(13.5vw,56px);height:min(13.5vw,56px);border-radius:22%;display:grid;place-items:center;background:var(--c,#2a2d44);flex:none}
+.ico svg{width:52%;height:52%;color:#fff;stroke-width:1.7}
 .ico.sm{width:30px;height:30px;border-radius:10px}
 .app .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .dock{margin:6px 12px 12px;background:rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:28px;display:flex;justify-content:space-around;padding:10px;flex:none}
-.dock .ico{width:56px;height:56px;border-radius:18px}
+.dock .ico{width:54px;height:54px}
 #grab{position:absolute;top:0;left:0;right:0;height:30px;z-index:15;display:flex;justify-content:center;align-items:center;cursor:grab}
 #grab::before{content:"";width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.4)}
 .sheet{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
@@ -62,16 +62,32 @@ input[type=range]{accent-color:var(--accent);padding:0;background:none;border:0;
 .swatch.on{border-color:#fff}
 .big{font-size:56px;font-variant-numeric:tabular-nums;text-align:center;padding:30px 0}
 /* Centre de contrôle */
-#cc{position:absolute;inset:0;z-index:20;background:rgba(5,5,10,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .2s}
+#cc{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
 #cc.open{opacity:1;pointer-events:auto}
-#ccp{position:absolute;left:0;right:0;top:0;background:#14151f;border-radius:0 0 30px 30px;padding:48px 14px 20px;transform:translateY(-105%);transition:transform .25s ease;max-height:100%;overflow:auto}
-#cc.open #ccp{transform:none}
-.cctiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
-.tile{background:rgba(255,255,255,.08);border:0;border-radius:20px;padding:14px 6px;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit;font-size:12px;cursor:pointer}
-.tile svg{width:26px;height:26px}
-.tile.on{background:var(--accent);color:#fff}
-.slider{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+#ccp{position:absolute;top:36px;width:min(350px,calc(100% - 20px));background:rgba(30,31,42,.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:32px;padding:14px;max-height:calc(100% - 50px);overflow:auto;transform:translateY(-14px) scale(.96);opacity:0;transition:transform .22s ease,opacity .22s ease}
+#ccp.r{right:10px;transform-origin:top right}
+#ccp.l{left:10px;transform-origin:top left}
+#cc.open #ccp{transform:none;opacity:1}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.conn{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:rgba(255,255,255,.07);border-radius:24px;padding:10px}
+.toggle{background:rgba(255,255,255,.09);border:0;color:var(--text);border-radius:20px;padding:10px;display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;cursor:pointer;text-align:left;min-width:0}
+.toggle.on{background:rgba(255,255,255,.18)}
+.toggle .ci{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
+.toggle.on .ci{background:var(--accent);color:#fff}
+.toggle .ci svg{width:19px;height:19px}
+.toggle .sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toggle > span:last-child{min-width:0}
+.tile1{background:rgba(255,255,255,.09);border:0;border-radius:24px;padding:14px 12px;color:var(--text);display:flex;flex-direction:column;align-items:flex-start;gap:8px;font:inherit;font-size:13px;cursor:pointer;min-height:84px}
+.tile1.on{background:var(--accent);color:#fff}
+.tile1 svg{width:22px;height:22px}
+.netlist{grid-column:span 2;background:rgba(255,255,255,.07);border-radius:24px;padding:6px}
+.net{width:100%;background:none;border:0;color:var(--text);font:inherit;font-size:14px;padding:12px 10px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left}
+.net.cur{color:var(--accent);font-weight:600}
+.slider{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:22px;padding:12px 14px;margin-top:10px}
 .slider svg{width:20px;height:20px;flex:none}
+.cmedia{background:rgba(255,255,255,.08);border-radius:22px;padding:12px 14px;margin-top:10px;font-size:13px;color:var(--muted)}
+.cfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.cfoot .iconbtn{width:44px;height:44px;border-radius:50%}
 #flash{display:none;position:absolute;inset:0;z-index:25;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,.08))}
 </style>
 </head>
@@ -121,6 +137,7 @@ const ICONS = {
   home:'<path d="M4 11l8-7 8 7v9H4z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  chevron:'<path d="M9 6l6 6-6 6"/>',
   check:'<path d="M5 12l5 5 9-10"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.plus}</svg>`;
@@ -132,7 +149,7 @@ const DEMO_PKG = {
   html:`<!doctype html><html><body style="font-family:system-ui;background:#0c0d14;color:#eef0ff;display:grid;place-items:center;height:100vh;margin:0"><div style="text-align:center"><div id="n" style="font-size:72px">0</div><button id="b" style="font-size:20px;padding:12px 24px;border:0;border-radius:14px;background:#3ecf8e;color:#fff">+1</button></div><script>let c=0;const o=document.getElementById("n");document.getElementById("b").onclick=()=>{o.textContent=++c};<\/script></body></html>`
 };
 
-let S = Object.assign({accent:'#7c5cff', colors:{}, bri:100, vol:60}, load('state', {}));
+let S = Object.assign({accent:'#7c5cff', colors:{}, bri:100, vol:60, ccSide:'right', net:'Maison'}, load('state', {}));
 S.cc = Object.assign({}, DEFAULT_CC, S.cc || {});
 let notes = load('notes', []);
 let installed = load('installed', []);
@@ -174,17 +191,17 @@ function closeTimers(){ timers.forEach(clearInterval); timers = []; }
 
 /* ---------- Définition des apps ---------- */
 const APPS = {
-  notes:    {name:'Notes',        icon:'notes',    c:'#f5b942', builtin:true, render: renderNotes},
-  calc:     {name:'Calculatrice', icon:'calc',     c:'#3ecf8e', builtin:true, render: renderCalc},
-  clock:    {name:'Horloge',      icon:'clock',    c:'#4aa3ff', builtin:true, render: renderClock},
-  messages: {name:'Messages',      icon:'messages',     c:'#3ecf8e', builtin:true, render: renderMessages},
-  mail:     {name:'Mail',          icon:'mail',     c:'#4aa3ff', builtin:true, render: renderMail},
-  files:    {name:'Fichiers',     icon:'files',    c:'#38bdf8', builtin:true, render: renderFiles},
-  settings: {name:'Réglages',     icon:'settings', c:'#8b90b0', builtin:true, render: renderSettings},
-  store:    {name:'Store',        icon:'store',    c:'#ff6b8b', builtin:true, render: renderStore},
-  about:    {name:'À propos',     icon:'about',    c:'#a57cff', builtin:true, render: renderAbout},
-  chrono:   {name:'Chronomètre',  icon:'chrono',   c:'#ff9f43', render: renderChrono},
-  meteo:    {name:'Météo (démo)', icon:'meteo',    c:'#38bdf8', render: renderMeteo}
+  notes:    {name:'Notes',        icon:'notes',    c:'#FFCC00', builtin:true, render: renderNotes},
+  calc:     {name:'Calculatrice', icon:'calc',     c:'#636366', builtin:true, render: renderCalc},
+  clock:    {name:'Horloge',      icon:'clock',    c:'#1C1C1E', builtin:true, render: renderClock},
+  messages: {name:'Messages',      icon:'messages',     c:'#34C759', builtin:true, render: renderMessages},
+  mail:     {name:'Mail',          icon:'mail',     c:'#0A84FF', builtin:true, render: renderMail},
+  files:    {name:'Fichiers',     icon:'files',    c:'#1C9BFF', builtin:true, render: renderFiles},
+  settings: {name:'Réglages',     icon:'settings', c:'#8E8E93', builtin:true, render: renderSettings},
+  store:    {name:'Store',        icon:'store',    c:'#FF2D55', builtin:true, render: renderStore},
+  about:    {name:'À propos',     icon:'about',    c:'#5E5CE6', builtin:true, render: renderAbout},
+  chrono:   {name:'Chronomètre',  icon:'chrono',   c:'#FF9F0A', render: renderChrono},
+  meteo:    {name:'Météo (démo)', icon:'meteo',    c:'#32ADE6', render: renderMeteo}
 };
 const STORE = ['chrono', 'meteo'];
 
@@ -494,10 +511,14 @@ function renderSettings(body){
     ${allIds().map(id => `<div class="row">${appGlyph(id, 'fico')}<div class="grow"><div>${esc(appDef(id).name)}</div>
       <div class="flex" style="justify-content:flex-start;gap:6px;margin-top:8px">${PALETTE.map(c =>
         `<span class="swatch sm ${colorOf(id) === c ? 'on' : ''}" data-app="${esc(id)}" data-col="${c}" style="background:${c}"></span>`).join('')}</div></div></div>`).join('')}
+    <div class="sec">Centre de contrôle</div>
+    <div class="row"><div class="grow">Côté d’ouverture</div>
+      <div class="flex" style="gap:6px"><button class="btn ${S.ccSide === 'left' ? '' : 'ghost'}" data-side="left">Gauche</button><button class="btn ${S.ccSide === 'left' ? 'ghost' : ''}" data-side="right">Droite</button></div></div>
     <div class="sec">Système</div>
     <div class="row"><div class="grow"><div>Réinitialiser le système</div><div class="muted">Efface notes, apps, fichiers et réglages.</div></div><button class="btn ghost" id="reset">Effacer</button></div>`;
   body.querySelectorAll('[data-acc]').forEach(s => s.onclick = () => { S.accent = s.dataset.acc; saveState(); applyAll(); renderSettings(body); });
   body.querySelectorAll('[data-app]').forEach(s => s.onclick = () => { S.colors[s.dataset.app] = s.dataset.col; saveState(); renderHome(); renderSettings(body); });
+  body.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { S.ccSide = b.dataset.side; saveState(); renderSettings(body); });
   let armed = false;
   body.querySelector('#reset').onclick = e => {
     if (!armed) { armed = true; e.currentTarget.textContent = 'Confirmer'; e.currentTarget.className = 'btn danger'; return; }
@@ -682,30 +703,50 @@ function renderMail(body){
 }
 
 /* ---------- Centre de contrôle ---------- */
+const NETS = ['Maison', 'Bouygues Box (démo)', 'Invité'];
+let netOpen = false;
 function renderCC(){
-  const t = S.cc;
-  const tile = (k, l) => `<button class="tile ${t[k] ? 'on' : ''}" data-tile="${k}">${icon(k)}<span>${l}</span></button>`;
-  const ccp = $('#ccp');
-  ccp.innerHTML = `<div class="flex" style="justify-content:space-between;align-items:flex-start">
-      <div><div id="ccc" style="font-size:34px;font-weight:300"></div><div class="muted" id="ccd"></div></div>
-      <button class="iconbtn" id="ccx" aria-label="Fermer">${icon('back')}</button></div>
-    <div class="cctiles">${tile('wifi','Wi‑Fi')}${tile('bt','Bluetooth')}${tile('plane','Avion')}${tile('flash','Lampe')}${tile('moon','Ne pas déranger')}${tile('rotate','Rotation')}</div>
+  const t = S.cc, ccp = $('#ccp');
+  ccp.className = S.ccSide === 'left' ? 'l' : 'r';
+  const tog = (k, label, sub, ic) => `<button class="toggle ${t[k] ? 'on' : ''}" data-tile="${k}"><span class="ci">${icon(ic)}</span><span><div>${label}</div><div class="sub">${sub}</div></span></button>`;
+  const wifiSub = !t.wifi ? 'Désactivé' : esc(S.net);
+  ccp.innerHTML = `
+    <div class="cgrid">
+      <div class="conn">
+        ${tog('plane', 'Avion', t.plane ? 'Activé' : 'Désactivé', 'plane')}
+        ${tog('wifi', 'Wi‑Fi', wifiSub, 'wifi')}
+        ${tog('bt', 'Bluetooth', t.bt ? 'Activé' : 'Désactivé', 'bt')}
+        <button class="toggle" id="netbtn"><span class="ci">${icon('chevron')}</span><span><div>Réseaux</div><div class="sub">Choisir un Wi‑Fi</div></span></button>
+        ${netOpen ? `<div class="netlist" style="grid-column:span 2">${NETS.map(n =>
+          `<button class="net ${n === S.net && t.wifi ? 'cur' : ''}" data-net="${esc(n)}"><span>${esc(n)}</span><span>${n === S.net && t.wifi ? '✓' : ''}</span></button>`).join('')}
+          <div class="muted" style="padding:6px 10px 4px;font-size:11px">Réseaux simulés pour la démo.</div></div>` : ''}
+      </div>
+      <button class="tile1 ${t.dnd ? 'on' : ''}" data-tile="dnd">${icon('moon')}<span>Ne pas déranger</span></button>
+      <button class="tile1 ${t.rot ? 'on' : ''}" data-tile="rot">${icon('rotate')}<span>Rotation</span></button>
+      <button class="tile1 ${t.flash ? 'on' : ''}" data-tile="flash">${icon('flash')}<span>Lampe</span></button>
+      <button class="tile1" data-ccapp="calc">${icon('calc')}<span>Calculatrice</span></button>
+    </div>
     <div class="slider">${icon('sun')}<input type="range" id="bri" min="30" max="100" value="${S.bri}"></div>
     <div class="slider">${icon('volume')}<input type="range" id="vol" min="0" max="100" value="${S.vol}"></div>
-    <div class="row"><div class="grow muted">Aucune lecture en cours</div></div>
-    <div class="flex" style="justify-content:space-between">
-      <button class="btn ghost" data-ccapp="notes">${icon('notes')} Notes</button>
-      <button class="btn ghost" data-ccapp="files">${icon('files')} Fichiers</button>
-      <button class="btn ghost" data-ccapp="settings">${icon('settings')} Réglages</button></div>`;
+    <div class="cmedia">Aucune lecture en cours</div>
+    <div class="cfoot">
+      <div class="flex" style="gap:8px;justify-content:flex-start"><button class="iconbtn" data-ccapp="notes" aria-label="Notes">${icon('notes')}</button><button class="iconbtn" data-ccapp="files" aria-label="Fichiers">${icon('files')}</button><button class="iconbtn" data-ccapp="messages" aria-label="Messages">${icon('chat')}</button></div>
+      <button class="iconbtn" data-ccapp="settings" aria-label="Réglages">${icon('settings')}</button>
+    </div>`;
   ccp.querySelectorAll('[data-tile]').forEach(b => b.onclick = () => {
     const k = b.dataset.tile;
-    S.cc[k] = !S.cc[k];
-    if (k === 'plane' && S.cc.plane) { S.cc.wifi = false; S.cc.bt = false; }
+    if (k === 'dnd' || k === 'rot' || k === 'flash') { S.cc[k] = !S.cc[k]; }
+    else { S.cc[k] = !S.cc[k]; }
+    if (k === 'plane') { if (S.cc.plane) { S.cc.wifi = false; S.cc.bt = false; } }
+    if (k === 'wifi' && S.cc.wifi) { S.cc.plane = false; }
     saveState(); applyAll(); renderCC();
+  });
+  ccp.querySelector('#netbtn').onclick = () => { netOpen = !netOpen; renderCC(); };
+  ccp.querySelectorAll('[data-net]').forEach(b => b.onclick = () => {
+    S.net = b.dataset.net; S.cc.wifi = true; S.cc.plane = false; netOpen = false; saveState(); renderCC();
   });
   ccp.querySelector('#bri').oninput = e => { S.bri = +e.target.value; applyAll(); saveState(); };
   ccp.querySelector('#vol').oninput = e => { S.vol = +e.target.value; saveState(); };
-  ccp.querySelector('#ccx').onclick = closeCC;
   ccp.querySelectorAll('[data-ccapp]').forEach(b => b.onclick = () => { closeCC(); openApp(b.dataset.ccapp); });
   tickClock();
 }
