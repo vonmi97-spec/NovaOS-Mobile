@@ -4,50 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NovaOS Mobile</title>
+<meta name="claude:search" content="NovaOS Mobile : interface de téléphone façon système d'exploitation web, inspirée de NovaOS, avec écran d'accueil plein écran, centre de contrôle, fichiers, paquets d'apps .nova installables, notes, calculatrice, horloge et réglages. Tout se fait au doigt, dans une seule page.">
 <style>
-:root{--accent:#7c5cff;--bg:#0c0d14;--card:#171925;--text:#eef0ff;--muted:#8b90b0}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
+:root{--accent:#7c5cff;--bg:#0c0d14;--card:#171925;--text:#eef0ff;--muted:#8b90b0;--line:rgba(255,255,255,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
 body{background:#050508;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);display:flex;justify-content:center}
-#phone{width:100%;max-width:420px;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;
-  background:radial-gradient(circle at 20% 0%,color-mix(in srgb,var(--accent) 35%,#0c0d14),#0c0d14 60%);
-  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-.status{display:flex;justify-content:space-between;padding:10px 20px;font-size:13px;color:var(--muted)}
-#screen{flex:1;position:relative;overflow:hidden}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;padding:20px 16px}
-.app{background:none;border:0;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding:0}
-.ico{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:var(--c,#2a2d44);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.dock{margin:8px 12px 14px;background:rgba(255,255,255,.08);border-radius:24px;display:flex;justify-content:space-around;padding:10px}
-.dock .ico{width:50px;height:50px;font-size:22px}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#phone{width:100%;height:100vh;height:100dvh;position:relative;overflow:hidden;display:flex;flex-direction:column;
+  background:radial-gradient(120% 60% at 20% 0%,color-mix(in srgb,var(--accent) 40%,#0c0d14),#0c0d14 65%);
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+@media (min-width:600px){#phone{max-width:420px}}
+#screen{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+#home{flex:1;display:flex;flex-direction:column;padding:44px 14px 8px;min-height:0}
+.widget{padding:0 8px 18px}
+.wclock{font-size:clamp(56px,18vw,84px);font-weight:300;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
+.wdate{color:var(--muted);font-size:16px;margin-top:6px;text-transform:capitalize}
+.grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,1fr);align-content:space-evenly;gap:14px 4px;min-height:0}
+.app{background:none;border:0;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding:0;min-width:0}
+.ico{width:min(19vw,82px);height:min(19vw,82px);border-radius:24px;display:grid;place-items:center;background:var(--c,#2a2d44);box-shadow:0 8px 20px rgba(0,0,0,.35);flex:none}
+.ico svg{width:52%;height:52%;color:#fff}
+.ico.sm{width:30px;height:30px;border-radius:10px}
+.app .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dock{margin:6px 12px 12px;background:rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:28px;display:flex;justify-content:space-around;padding:10px;flex:none}
+.dock .ico{width:60px;height:60px;border-radius:19px}
+#grab{position:absolute;top:0;left:0;right:0;height:30px;z-index:15;display:flex;justify-content:center;align-items:center;cursor:grab}
+#grab::before{content:"";width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.4)}
 .sheet{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
 .sheet.open{display:flex}
-.bar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
-.bar h2{font-size:17px;margin:0;flex:1}
-.btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer}
-.ghost{background:rgba(255,255,255,.08);color:var(--text)}
-.grow{flex:1}
-.body{flex:1;overflow:auto;padding:14px}
-input,textarea{width:100%;background:var(--card);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;font:inherit}
-textarea{min-height:45vh;resize:vertical}
-.row{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.bar h2{font-size:17px;margin:0;flex:1;display:flex;align-items:center;gap:10px;font-weight:600}
+.body{flex:1;overflow:auto;padding:14px;min-height:0;-webkit-overflow-scrolling:touch}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--text)}
+.btn.danger{background:#e5484d;color:#fff}
+.btn svg,.iconbtn svg{width:18px;height:18px;flex:none}
+.iconbtn{background:rgba(255,255,255,.08);border:0;color:var(--text);width:38px;height:38px;border-radius:12px;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.grow{flex:1;min-width:0}
+input,textarea,select{width:100%;background:var(--card);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:40vh;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+input[type=range]{accent-color:var(--accent);padding:0;background:none;border:0;width:auto;flex:1}
+.row{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.fico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--c,#2a2d44)}
+.fico svg{width:22px;height:22px;color:#fff}
 .muted{color:var(--muted);font-size:13px}
+.sec{color:var(--muted);font-size:13px;margin:18px 4px 8px}
+.center{text-align:center}
+.flex{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:12px;word-break:break-all}
+.crumb b{color:var(--text);font-weight:500;cursor:pointer}
 .display{font-size:44px;text-align:right;padding:20px 10px;min-height:90px;word-break:break-all}
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.key{padding:20px 0;border-radius:16px;border:0;background:var(--card);color:var(--text);font-size:20px;cursor:pointer}
+.key{padding:20px 0;border-radius:16px;border:0;background:var(--card);color:var(--text);font:inherit;font-size:20px;cursor:pointer}
 .key.op{background:var(--accent);color:#fff}
-.swatch{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.swatch{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;flex:none}
+.swatch.sm{width:24px;height:24px}
 .swatch.on{border-color:#fff}
 .big{font-size:56px;font-variant-numeric:tabular-nums;text-align:center;padding:30px 0}
-.center{text-align:center}
-.flex{display:flex;gap:10px;justify-content:center;align-items:center}
+/* Centre de contrôle */
+#cc{position:absolute;inset:0;z-index:20;background:rgba(5,5,10,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .2s}
+#cc.open{opacity:1;pointer-events:auto}
+#ccp{position:absolute;left:0;right:0;top:0;background:#14151f;border-radius:0 0 30px 30px;padding:48px 14px 20px;transform:translateY(-105%);transition:transform .25s ease;max-height:100%;overflow:auto}
+#cc.open #ccp{transform:none}
+.cctiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.tile{background:rgba(255,255,255,.08);border:0;border-radius:20px;padding:14px 6px;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit;font-size:12px;cursor:pointer}
+.tile svg{width:26px;height:26px}
+.tile.on{background:var(--accent);color:#fff}
+.slider{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.slider svg{width:20px;height:20px;flex:none}
+#flash{display:none;position:absolute;inset:0;z-index:25;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,.08))}
 </style>
 </head>
 <body>
 <div id="phone">
-  <div class="status"><span id="sclock"></span><span>5G · 86 %</span></div>
   <main id="screen">
     <div id="home"></div>
     <div class="sheet" id="sheet"></div>
+    <div id="cc"><div id="ccp"></div></div>
+    <div id="grab"></div>
+    <div id="flash"></div>
   </main>
   <nav class="dock" id="dock"></nav>
 </div>
@@ -58,17 +93,147 @@ const load = (k, d) => { try { const v = localStorage.getItem('nova.' + k); retu
 const save = (k, v) => { try { localStorage.setItem('nova.' + k, JSON.stringify(v)); } catch(e){} };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let settings = load('settings', {accent:'#7c5cff'});
+const ICONS = {
+  notes:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>',
+  calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h1M8 16h1M12 16h1M16 16h1"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  store:'<path d="M4 7h16l-1.5 13h-13z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',
+  about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  files:'<path d="M3 6h7l2 2h9v11H3z"/>',
+  chrono:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+  meteo:'<circle cx="9" cy="9" r="3.5"/><path d="M7 17h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.5 1.5A3 3 0 0 0 7 17z"/>',
+  wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="0.8"/>',
+  bt:'<path d="M7 7l10 10-5 5V2l5 5L7 17"/>',
+  plane:'<path d="M10.5 13.5L3 11V9.5l7.5-1.5L14 3h2l-1.5 6.5L20 12v1.5l-4.5-.5-1.5 5H12z"/>',
+  flash:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
+  rotate:'<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+  volume:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
+  folder:'<path d="M3 6h7l2 2h9v11H3z"/>',
+  file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',
+  package:'<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  home:'<path d="M4 11l8-7 8 7v9H4z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  check:'<path d="M5 12l5 5 9-10"/>'
+};
+const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.plus}</svg>`;
+const PALETTE = ['#7c5cff','#3ecf8e','#ff6b8b','#4aa3ff','#f5b942','#ff9f43','#38bdf8','#a57cff','#8b90b0','#e5484d'];
+const KIND = {folder:{i:'folder',c:'#38bdf8'}, text:{i:'file',c:'#8b90b0'}, nova:{i:'package',c:'#7c5cff'}};
+const DEFAULT_CC = {wifi:true, bt:false, plane:false, flash:false, dnd:false, rot:true};
+const DEMO_PKG = {
+  nova:1, id:'compteur', name:'Compteur', icon:'plus', color:'#3ecf8e',
+  html:`<!doctype html><html><body style="font-family:system-ui;background:#0c0d14;color:#eef0ff;display:grid;place-items:center;height:100vh;margin:0"><div style="text-align:center"><div id="n" style="font-size:72px">0</div><button id="b" style="font-size:20px;padding:12px 24px;border:0;border-radius:14px;background:#3ecf8e;color:#fff">+1</button></div><script>let c=0;const o=document.getElementById("n");document.getElementById("b").onclick=()=>{o.textContent=++c};<\/script></body></html>`
+};
+
+let S = Object.assign({accent:'#7c5cff', colors:{}, bri:100, vol:60}, load('state', {}));
+S.cc = Object.assign({}, DEFAULT_CC, S.cc || {});
 let notes = load('notes', []);
 let installed = load('installed', []);
+let pkgs = load('pkgs', {});
+let fs = load('fs', null) || seedFs();
 let timers = [];
+let curDir = '';
 
-function applyAccent(){ document.documentElement.style.setProperty('--accent', settings.accent); }
-applyAccent();
+function seedFs(){
+  return [
+    {id:'d1', parent:'', name:'Documents', kind:'folder'},
+    {id:'d2', parent:'', name:'Téléchargements', kind:'folder'},
+    {id:'d3', parent:'', name:'Applications', kind:'folder'},
+    {id:'t1', parent:'d1', name:'Bienvenue.txt', kind:'text', content:'Bienvenue dans NovaOS Mobile.\n\nLes fichiers .nova sont des paquets d’apps. Ouvre-les pour les installer, comme un APK.'},
+    {id:'p1', parent:'d2', name:'Compteur.nova', kind:'nova', content:JSON.stringify(DEMO_PKG, null, 2)}
+  ];
+}
+const saveState = () => save('state', S);
+const saveFs = () => save('fs', fs);
+const savePkgs = () => save('pkgs', pkgs);
+const uid = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function applyAll(){
+  document.documentElement.style.setProperty('--accent', S.accent);
+  $('#phone').style.filter = `brightness(${S.bri / 100})`;
+  $('#flash').style.display = S.cc.flash ? 'block' : 'none';
+}
+
+function tickClock(){
+  const n = new Date();
+  const hm = n.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  const dt = n.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+  ['#wc', '#ccc'].forEach(s => { const el = $(s); if (el) el.textContent = hm; });
+  ['#wd', '#ccd'].forEach(s => { const el = $(s); if (el) el.textContent = dt; });
+}
+setInterval(tickClock, 15000);
 
 function closeTimers(){ timers.forEach(clearInterval); timers = []; }
 
-/* ---------- Apps ---------- */
+/* ---------- Définition des apps ---------- */
+const APPS = {
+  notes:    {name:'Notes',        icon:'notes',    c:'#f5b942', builtin:true, render: renderNotes},
+  calc:     {name:'Calculatrice', icon:'calc',     c:'#3ecf8e', builtin:true, render: renderCalc},
+  clock:    {name:'Horloge',      icon:'clock',    c:'#4aa3ff', builtin:true, render: renderClock},
+  files:    {name:'Fichiers',     icon:'files',    c:'#38bdf8', builtin:true, render: renderFiles},
+  settings: {name:'Réglages',     icon:'settings', c:'#8b90b0', builtin:true, render: renderSettings},
+  store:    {name:'Store',        icon:'store',    c:'#ff6b8b', builtin:true, render: renderStore},
+  about:    {name:'À propos',     icon:'about',    c:'#a57cff', builtin:true, render: renderAbout},
+  chrono:   {name:'Chronomètre',  icon:'chrono',   c:'#ff9f43', render: renderChrono},
+  meteo:    {name:'Météo (démo)', icon:'meteo',    c:'#38bdf8', render: renderMeteo}
+};
+const STORE = ['chrono', 'meteo'];
+
+function appDef(id){
+  if (id.startsWith('pkg:')) {
+    const p = pkgs[id.slice(4)];
+    return p ? {name:p.name, icon:p.icon, c:p.color || '#7c5cff', render: b => renderPkg(b, p)} : null;
+  }
+  const d = APPS[id];
+  if (!d) return null;
+  return (d.builtin || installed.includes(id)) ? d : null;
+}
+const allIds = () => [...Object.keys(APPS).filter(id => appDef(id)), ...Object.keys(pkgs).map(id => 'pkg:' + id)];
+const colorOf = id => S.colors[id] || (appDef(id) && appDef(id).c) || '#2a2d44';
+function appGlyph(id, cls){
+  const d = appDef(id) || APPS[id];
+  const inner = ICONS[d.icon] ? icon(d.icon) : `<b style="font-size:24px;font-weight:600">${esc((d.name || '?')[0])}</b>`;
+  return `<span class="${cls || 'ico'}" style="--c:${colorOf(id)}">${inner}</span>`;
+}
+
+/* ---------- Accueil et dock ---------- */
+function renderDock(){
+  $('#dock').innerHTML = ['notes','calc','files','store'].map(id =>
+    `<button class="app" data-open="${id}" aria-label="${esc(APPS[id].name)}">${appGlyph(id)}</button>`).join('');
+}
+function renderHome(){
+  const ids = allIds();
+  $('#home').innerHTML = `<div class="widget"><div class="wclock" id="wc"></div><div class="wdate" id="wd"></div></div>
+    <div class="grid">${ids.map(id => `<button class="app" data-open="${esc(id)}">${appGlyph(id)}<span class="lbl">${esc(appDef(id).name)}</span></button>`).join('')}</div>`;
+  renderDock();
+  tickClock();
+}
+
+/* ---------- Ouverture des apps ---------- */
+function openApp(id){
+  const d = appDef(id);
+  if (!d) return;
+  closeTimers();
+  const sheet = $('#sheet');
+  sheet.innerHTML = `<div class="bar"><button class="iconbtn" data-home aria-label="Retour">${icon('back')}</button>
+    <h2>${appGlyph(id, 'ico sm')}${esc(d.name)}</h2><button class="iconbtn" data-home aria-label="Accueil">${icon('home')}</button></div>
+    <div class="body" id="appbody"></div>`;
+  sheet.classList.add('open');
+  d.render(sheet.querySelector('#appbody'));
+}
+function closeApp(){
+  closeTimers();
+  const sheet = $('#sheet');
+  sheet.classList.remove('open');
+  sheet.innerHTML = '';
+}
+
+/* ---------- Notes ---------- */
 function renderNotes(body){
   function draw(){
     body.innerHTML = '<button class="btn" id="newNote" style="width:100%;margin-bottom:12px">+ Nouvelle note</button>' +
@@ -91,6 +256,7 @@ function renderNotes(body){
   draw();
 }
 
+/* ---------- Calculatrice ---------- */
 function renderCalc(body){
   let expr = '';
   body.innerHTML = '<div class="display" id="disp">0</div><div class="keys" id="keys"></div>';
@@ -115,6 +281,7 @@ function renderCalc(body){
   }
 }
 
+/* ---------- Horloge, chronomètre, météo ---------- */
 function renderClock(body){
   body.innerHTML = '<div class="big" id="t"></div><p class="muted center" id="d"></p>';
   const t = body.querySelector('#t'), d = body.querySelector('#d');
@@ -126,7 +293,6 @@ function renderClock(body){
   tick();
   timers.push(setInterval(tick, 1000));
 }
-
 function renderChrono(body){
   let start = 0, elapsed = 0, run = false, iv = null;
   body.innerHTML = '<div class="big" id="c">00:00.00</div><div class="flex"><button class="btn" id="go">Démarrer</button><button class="btn ghost" id="rs">Réinitialiser</button></div>';
@@ -143,106 +309,276 @@ function renderChrono(body){
   };
   rs.onclick = () => { run = false; clearInterval(iv); elapsed = 0; go.textContent = 'Démarrer'; paint(); };
 }
-
 function renderMeteo(body){
   const days = [['Lun','☀️','12°','6°'],['Mar','⛅','10°','4°'],['Mer','🌧️','8°','3°'],['Jeu','☀️','11°','5°']];
   body.innerHTML = '<div class="big">☀️ 11°</div><p class="muted center">Paris · données fictives de démonstration</p>' +
     days.map(([j, ic, max, min]) => `<div class="row"><div class="grow">${j}</div><div>${ic}</div><div>${max} / <span class="muted">${min}</span></div></div>`).join('');
 }
 
+/* ---------- Fichiers ---------- */
+function pathOf(id){
+  const arr = []; let cur = id;
+  while (cur) { const e = fs.find(x => x.id === cur); if (!e) break; arr.unshift(e); cur = e.parent; }
+  return arr;
+}
+function parsePkg(text){
+  try {
+    const p = JSON.parse(text);
+    if (p && p.nova === 1 && p.id && p.name && typeof p.html === 'string') return p;
+  } catch(e){}
+  return null;
+}
+function kindLabel(e){
+  if (e.kind === 'folder') return 'Dossier';
+  if (e.kind === 'text') return 'Texte';
+  const p = parsePkg(e.content || '');
+  if (!p) return 'Paquet invalide';
+  return 'Paquet d’app · ' + (pkgs[p.id] ? 'installé' : 'non installé');
+}
+function removeEntry(id){
+  fs.filter(x => x.parent === id).forEach(k => removeEntry(k.id));
+  fs = fs.filter(x => x.id !== id);
+  saveFs();
+}
+function renderFiles(body){
+  const draw = () => {
+    const path = pathOf(curDir);
+    body.innerHTML = `<div class="crumb"><b data-go="">Stockage</b>${path.map(e => ` / <b data-go="${e.id}">${esc(e.name)}</b>`).join('')}</div>
+      <div class="flex" style="justify-content:flex-start;margin-bottom:12px">
+        <button class="btn" id="nw">${icon('plus')} Nouveau</button>
+        <button class="btn ghost" id="im">${icon('download')} Importer</button>
+        <input type="file" id="fi" accept=".nova,.json,.txt,.html" hidden>
+      </div><div id="list"></div>`;
+    const kids = fs.filter(e => e.parent === curDir)
+      .sort((a, b) => (a.kind === 'folder' ? 0 : 1) - (b.kind === 'folder' ? 0 : 1) || a.name.localeCompare(b.name, 'fr'));
+    body.querySelector('#list').innerHTML = kids.length ? kids.map(e =>
+      `<div class="row" data-id="${e.id}" style="cursor:pointer"><div class="fico" style="--c:${KIND[e.kind].c}">${icon(KIND[e.kind].i)}</div>
+       <div class="grow"><div>${esc(e.name)}</div><div class="muted">${kindLabel(e)}</div></div></div>`).join('')
+      : '<p class="muted center">Dossier vide.</p>';
+    body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { curDir = b.dataset.go; draw(); });
+    body.querySelectorAll('[data-id]').forEach(r => r.onclick = () => openEntry(body, r.dataset.id, draw));
+    body.querySelector('#nw').onclick = () => newForm(body, draw);
+    body.querySelector('#im').onclick = () => body.querySelector('#fi').click();
+    body.querySelector('#fi').onchange = e => importFile(e.target.files[0], draw);
+  };
+  draw();
+}
+function editorHTML(e){
+  return `<textarea id="ec">${esc(e.content || '')}</textarea>
+    <div class="flex" style="margin-top:10px"><button class="btn" id="es">${icon('check')} Enregistrer</button></div>
+    <p id="err" class="muted center"></p>`;
+}
+function wireEditor(body, e, draw){
+  const es = body.querySelector('#es');
+  if (!es) return;
+  es.onclick = () => {
+    const v = body.querySelector('#ec').value;
+    if (e.kind === 'nova') {
+      const np = parsePkg(v);
+      if (!np) { body.querySelector('#err').textContent = 'JSON invalide : il faut nova:1, id, name et html.'; return; }
+      if (pkgs[np.id]) { pkgs[np.id] = np; savePkgs(); renderHome(); }
+    }
+    e.content = v; saveFs(); draw();
+  };
+}
+function openEntry(body, id, draw){
+  const e = fs.find(x => x.id === id);
+  if (!e) return draw();
+  if (e.kind === 'folder') { curDir = e.id; return draw(); }
+  if (e.kind === 'text') {
+    body.innerHTML = `<div class="flex" style="justify-content:space-between;margin-bottom:10px">
+      <button class="btn ghost" id="bk">${icon('back')} Retour</button>
+      <button class="iconbtn" id="rm" aria-label="Supprimer">${icon('trash')}</button></div>
+      <input id="fn" value="${esc(e.name)}" style="margin-bottom:10px">
+      <textarea id="fc">${esc(e.content || '')}</textarea>
+      <div class="flex" style="margin-top:10px"><button class="btn" id="sv">${icon('check')} Enregistrer</button></div>`;
+    body.querySelector('#bk').onclick = draw;
+    body.querySelector('#rm').onclick = () => { removeEntry(e.id); draw(); };
+    body.querySelector('#sv').onclick = () => {
+      e.name = body.querySelector('#fn').value.trim() || e.name;
+      e.content = body.querySelector('#fc').value; saveFs(); draw();
+    };
+    return;
+  }
+  // Paquet .nova : on l'installe comme un APK
+  const p = parsePkg(e.content || '');
+  const bar = `<div class="flex" style="justify-content:space-between;margin-bottom:10px">
+    <button class="btn ghost" id="bk">${icon('back')} Retour</button>
+    <button class="iconbtn" id="rm" aria-label="Supprimer">${icon('trash')}</button></div>`;
+  if (!p) {
+    body.innerHTML = bar + '<p class="muted">Paquet invalide : un fichier .nova doit contenir du JSON avec nova, id, name et html.</p>' + editorHTML(e);
+  } else {
+    const on = !!pkgs[p.id];
+    body.innerHTML = bar + `<div class="row"><div class="fico" style="--c:${p.color || '#7c5cff'}">${ICONS[p.icon] ? icon(p.icon) : `<b>${esc(p.name[0])}</b>`}</div>
+      <div class="grow"><div>${esc(p.name)}</div><div class="muted">id : ${esc(p.id)} · ${on ? 'installé' : 'non installé'}</div></div></div>
+      <p class="muted">Une app installée s’exécute dans un cadre isolé : elle n’a pas accès à tes autres fichiers.</p>
+      <div class="flex" style="margin-bottom:14px">${on
+        ? `<button class="btn" id="go">Lancer</button><button class="btn ghost" id="un">Désinstaller</button>`
+        : `<button class="btn" id="in">${icon('download')} Installer</button>`}</div>
+      <div class="sec">Code du paquet</div>` + editorHTML(e);
+  }
+  body.querySelector('#bk').onclick = draw;
+  body.querySelector('#rm').onclick = () => { removeEntry(e.id); draw(); };
+  wireEditor(body, e, draw);
+  if (p) {
+    const inst = body.querySelector('#in'), un = body.querySelector('#un'), go = body.querySelector('#go');
+    if (inst) inst.onclick = () => { pkgs[p.id] = p; savePkgs(); renderHome(); draw(); };
+    if (un) un.onclick = () => { delete pkgs[p.id]; savePkgs(); renderHome(); draw(); };
+    if (go) go.onclick = () => openApp('pkg:' + p.id);
+  }
+}
+function newForm(body, draw){
+  body.innerHTML = `<div class="flex" style="justify-content:flex-start;margin-bottom:12px"><button class="btn ghost" id="bk">${icon('back')} Retour</button></div>
+    <div class="row" style="display:block">
+      <input id="nn" placeholder="Nom" style="margin-bottom:10px">
+      <select id="nk" style="margin-bottom:10px"><option value="folder">Dossier</option><option value="text">Fichier texte (.txt)</option><option value="nova">Paquet d’app (.nova)</option></select>
+      <button class="btn" id="nc" style="width:100%">Créer ici</button>
+    </div>`;
+  body.querySelector('#bk').onclick = draw;
+  body.querySelector('#nc').onclick = () => {
+    let name = body.querySelector('#nn').value.trim();
+    const kind = body.querySelector('#nk').value;
+    if (!name) return;
+    const e = {id:uid(), parent:curDir, name, kind};
+    if (kind === 'text') { if (!/\./.test(name)) e.name += '.txt'; e.content = ''; }
+    if (kind === 'nova') {
+      e.name = name.replace(/\.nova$/i, '').replace(/\.[^.]*$/, '') + '.nova';
+      const base = e.name.replace(/\.nova$/i, '');
+      const pid = (base.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'app') + '-' + Date.now().toString(36).slice(-4);
+      e.content = JSON.stringify({nova:1, id:pid, name:base, icon:'plus', color:'#7c5cff',
+        html:'<!doctype html><html><body style="font-family:system-ui;background:#0c0d14;color:#eef0ff"><h1>' + esc(base) + '</h1></body></html>'}, null, 2);
+    }
+    fs.push(e); saveFs(); draw();
+  };
+}
+function importFile(file, draw){
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const txt = String(r.result);
+    const p = parsePkg(txt);
+    const dl = fs.find(x => x.kind === 'folder' && x.name === 'Téléchargements');
+    let name = file.name;
+    if (p && !/\.nova$/i.test(name)) name = name.replace(/\.[^.]*$/, '') + '.nova';
+    fs.push({id:uid(), parent: dl ? dl.id : curDir, name, kind: p ? 'nova' : 'text', content: txt});
+    saveFs(); draw();
+  };
+  r.readAsText(file);
+}
+
+/* ---------- Paquet installé : cadre isolé ---------- */
+function renderPkg(body, p){
+  body.style.padding = '0';
+  body.style.display = 'flex';
+  body.style.flexDirection = 'column';
+  body.style.overflow = 'hidden';
+  body.innerHTML = `<iframe title="${esc(p.name)}" sandbox="allow-scripts" srcdoc="${esc(p.html)}" style="flex:1;width:100%;height:100%;border:0;background:#0c0d14"></iframe>`;
+}
+
+/* ---------- Réglages ---------- */
+function resetAll(){
+  S = {accent:'#7c5cff', colors:{}, bri:100, vol:60, cc:Object.assign({}, DEFAULT_CC)};
+  notes = []; installed = []; pkgs = {}; fs = seedFs();
+  saveState(); save('notes', notes); save('installed', installed); savePkgs(); saveFs();
+  applyAll(); renderHome(); closeApp();
+}
 function renderSettings(body){
-  const colors = ['#7c5cff','#3ecf8e','#ff6b8b','#4aa3ff','#f5b942'];
-  body.innerHTML = `<div class="row"><div class="grow">Couleur d’accent</div><div style="display:flex;gap:8px">${
-      colors.map(c => `<span class="swatch ${c === settings.accent ? 'on' : ''}" data-c="${c}" style="background:${c}"></span>`).join('')}</div></div>
-    <div class="row"><div class="grow"><div>Réinitialiser le système</div><div class="muted">Efface notes, apps et réglages.</div></div><button class="btn ghost" id="reset">Effacer</button></div>`;
-  body.querySelectorAll('[data-c]').forEach(s => s.onclick = () => {
-    settings.accent = s.dataset.c; save('settings', settings); applyAccent(); renderSettings(body);
-  });
+  body.innerHTML = `<div class="sec">Couleur d’accent</div>
+    <div class="row"><div class="grow flex" style="justify-content:flex-start">${PALETTE.map(c =>
+      `<span class="swatch ${c === S.accent ? 'on' : ''}" data-acc="${c}" style="background:${c}"></span>`).join('')}</div></div>
+    <div class="sec">Icônes des apps</div>
+    ${allIds().map(id => `<div class="row">${appGlyph(id, 'fico')}<div class="grow"><div>${esc(appDef(id).name)}</div>
+      <div class="flex" style="justify-content:flex-start;gap:6px;margin-top:8px">${PALETTE.map(c =>
+        `<span class="swatch sm ${colorOf(id) === c ? 'on' : ''}" data-app="${esc(id)}" data-col="${c}" style="background:${c}"></span>`).join('')}</div></div></div>`).join('')}
+    <div class="sec">Système</div>
+    <div class="row"><div class="grow"><div>Réinitialiser le système</div><div class="muted">Efface notes, apps, fichiers et réglages.</div></div><button class="btn ghost" id="reset">Effacer</button></div>`;
+  body.querySelectorAll('[data-acc]').forEach(s => s.onclick = () => { S.accent = s.dataset.acc; saveState(); applyAll(); renderSettings(body); });
+  body.querySelectorAll('[data-app]').forEach(s => s.onclick = () => { S.colors[s.dataset.app] = s.dataset.col; saveState(); renderHome(); renderSettings(body); });
   let armed = false;
   body.querySelector('#reset').onclick = e => {
-    if (!armed) { armed = true; e.target.textContent = 'Confirmer'; e.target.style.background = '#e5484d'; e.target.style.color = '#fff'; return; }
-    notes = []; installed = []; settings = {accent:'#7c5cff'};
-    save('notes', notes); save('installed', installed); save('settings', settings);
-    applyAccent(); renderHome(); closeApp();
+    if (!armed) { armed = true; e.currentTarget.textContent = 'Confirmer'; e.currentTarget.className = 'btn danger'; return; }
+    resetAll();
   };
 }
 
-const STORE = [
-  {id:'chrono', name:'Chronomètre', desc:'Mesure le temps écoulé.'},
-  {id:'meteo', name:'Météo (démo)', desc:'Prévisions fictives pour tester l’interface.'}
-];
+/* ---------- Store ---------- */
 function renderStore(body){
-  body.innerHTML = STORE.map(a => {
-    const on = installed.includes(a.id);
-    return `<div class="row"><div class="grow"><div>${esc(a.name)}</div><div class="muted">${esc(a.desc)}</div></div>
-      <button class="btn ${on ? 'ghost' : ''}" data-id="${a.id}">${on ? 'Désinstaller' : 'Installer'}</button></div>`;
-  }).join('') + '<p class="muted">Catalogue local de démonstration : rien n’est téléchargé, les apps sont intégrées à la page.</p>';
-  body.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
-    const id = b.dataset.id;
-    installed = installed.includes(id) ? installed.filter(x => x !== id) : [...installed, id];
-    save('installed', installed); renderHome(); renderStore(body);
-  });
+  const draw = () => {
+    body.innerHTML = STORE.map(id => {
+      const a = APPS[id], on = installed.includes(id);
+      return `<div class="row">${appGlyph(id, 'fico')}<div class="grow"><div>${esc(a.name)}</div></div>
+        <button class="btn ${on ? 'ghost' : ''}" data-id="${id}">${on ? 'Désinstaller' : 'Installer'}</button></div>`;
+    }).join('') + '<p class="muted">Catalogue local de démonstration : rien n’est téléchargé. Pour ajouter une app, crée un paquet .nova dans Fichiers.</p>';
+    body.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
+      const id = b.dataset.id;
+      installed = installed.includes(id) ? installed.filter(x => x !== id) : [...installed, id];
+      save('installed', installed); renderHome(); draw();
+    });
+  };
+  draw();
 }
 
 function renderAbout(body){
   body.innerHTML = `<div class="row" style="display:block;line-height:1.5">
     <p><strong>NovaOS Mobile</strong> est une interface de téléphone inspirée de NovaOS, un système d’exploitation qui fonctionne dans le navigateur.</p>
-    <p class="muted">Cette version est un prototype : tout tient dans une seule page HTML, sans serveur. Les données restent dans ce téléphone.</p>
-    <p class="muted">Simulé pour l’instant : le catalogue du Store, la météo et la synchronisation. Pas encore de vrai système de fichiers ni de vraies apps tierces.</p></div>`;
+    <p class="muted">Fichiers : les paquets .nova s’installent comme des APK. Le centre de contrôle s’ouvre en glissant depuis le haut de l’écran.</p>
+    <p class="muted">Simulé pour l’instant : le Wi‑Fi, le Bluetooth, la lampe, la musique et le catalogue du Store. Les paquets s’exécutent dans un cadre isolé.</p></div>`;
 }
 
-const APPS = {
-  notes:    {name:'Notes',         icon:'📝', c:'#f5b942', builtin:true, render: renderNotes},
-  calc:     {name:'Calculatrice',  icon:'🧮', c:'#3ecf8e', builtin:true, render: renderCalc},
-  clock:    {name:'Horloge',       icon:'🕒', c:'#4aa3ff', builtin:true, render: renderClock},
-  settings: {name:'Réglages',      icon:'⚙️', c:'#8b90b0', builtin:true, render: renderSettings},
-  store:    {name:'Store',         icon:'🛍️', c:'#ff6b8b', builtin:true, render: renderStore},
-  about:    {name:'À propos',     icon:'ℹ️', c:'#a57cff', builtin:true, render: renderAbout},
-  chrono:   {name:'Chronomètre',   icon:'🏁', c:'#ff9f43', render: renderChrono},
-  meteo:    {name:'Météo (démo)',  icon:'🌤️', c:'#38bdf8', render: renderMeteo}
-};
-
-const isInstalled = id => APPS[id] && (APPS[id].builtin || installed.includes(id));
-
-/* ---------- Système ---------- */
-function renderHome(){
-  const ids = Object.keys(APPS).filter(isInstalled);
-  $('#home').innerHTML = '<div class="grid">' + ids.map(id =>
-    `<button class="app" data-open="${id}"><span class="ico" style="--c:${APPS[id].c}">${APPS[id].icon}</span>${esc(APPS[id].name)}</button>`
-  ).join('') + '</div>';
+/* ---------- Centre de contrôle ---------- */
+function renderCC(){
+  const t = S.cc;
+  const tile = (k, l) => `<button class="tile ${t[k] ? 'on' : ''}" data-tile="${k}">${icon(k)}<span>${l}</span></button>`;
+  const ccp = $('#ccp');
+  ccp.innerHTML = `<div class="flex" style="justify-content:space-between;align-items:flex-start">
+      <div><div id="ccc" style="font-size:34px;font-weight:300"></div><div class="muted" id="ccd"></div></div>
+      <button class="iconbtn" id="ccx" aria-label="Fermer">${icon('back')}</button></div>
+    <div class="cctiles">${tile('wifi','Wi‑Fi')}${tile('bt','Bluetooth')}${tile('plane','Avion')}${tile('flash','Lampe')}${tile('moon','Ne pas déranger')}${tile('rotate','Rotation')}</div>
+    <div class="slider">${icon('sun')}<input type="range" id="bri" min="30" max="100" value="${S.bri}"></div>
+    <div class="slider">${icon('volume')}<input type="range" id="vol" min="0" max="100" value="${S.vol}"></div>
+    <div class="row"><div class="grow muted">Aucune lecture en cours</div></div>
+    <div class="flex" style="justify-content:space-between">
+      <button class="btn ghost" data-ccapp="notes">${icon('notes')} Notes</button>
+      <button class="btn ghost" data-ccapp="files">${icon('files')} Fichiers</button>
+      <button class="btn ghost" data-ccapp="settings">${icon('settings')} Réglages</button></div>`;
+  ccp.querySelectorAll('[data-tile]').forEach(b => b.onclick = () => {
+    const k = b.dataset.tile;
+    S.cc[k] = !S.cc[k];
+    if (k === 'plane' && S.cc.plane) { S.cc.wifi = false; S.cc.bt = false; }
+    saveState(); applyAll(); renderCC();
+  });
+  ccp.querySelector('#bri').oninput = e => { S.bri = +e.target.value; applyAll(); saveState(); };
+  ccp.querySelector('#vol').oninput = e => { S.vol = +e.target.value; saveState(); };
+  ccp.querySelector('#ccx').onclick = closeCC;
+  ccp.querySelectorAll('[data-ccapp]').forEach(b => b.onclick = () => { closeCC(); openApp(b.dataset.ccapp); });
+  tickClock();
 }
+function openCC(){ renderCC(); $('#cc').classList.add('open'); }
+function closeCC(){ $('#cc').classList.remove('open'); }
 
-function openApp(id){
-  closeTimers();
-  const a = APPS[id];
-  const sheet = $('#sheet');
-  sheet.innerHTML = `<div class="bar"><button class="btn ghost" data-home>←</button><h2>${a.icon} ${esc(a.name)}</h2><button class="btn ghost" data-home>⌂</button></div><div class="body" id="appbody"></div>`;
-  sheet.classList.add('open');
-  a.render(sheet.querySelector('#appbody'));
-}
+/* Geste : glisser vers le bas depuis le haut ouvre le centre, glisser vers le haut le ferme */
+const phone = $('#phone');
+let startY = null, startTop = false;
+phone.addEventListener('pointerdown', e => { startY = e.clientY; startTop = e.clientY < 40; });
+phone.addEventListener('pointerup', e => {
+  if (startY === null) return;
+  const dy = e.clientY - startY;
+  const open = $('#cc').classList.contains('open');
+  if (!open && startTop && dy > 50) openCC();
+  else if (open && dy < -40) closeCC();
+  else if (open && Math.abs(dy) < 6 && e.target.id === 'cc') closeCC();
+  startY = null;
+});
 
-function closeApp(){
-  closeTimers();
-  const sheet = $('#sheet');
-  sheet.classList.remove('open');
-  sheet.innerHTML = '';
-}
-
+/* ---------- Événements ---------- */
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-open]');
-  if (o) { openApp(o.dataset.open); return; }
+  if (o) { closeCC(); openApp(o.dataset.open); return; }
   if (e.target.closest('[data-home]')) closeApp();
 });
 
-$('#dock').innerHTML = ['notes','calc','settings','store'].map(id =>
-  `<button class="app" data-open="${id}" aria-label="${esc(APPS[id].name)}"><span class="ico" style="--c:${APPS[id].c}">${APPS[id].icon}</span></button>`
-).join('');
-
-function tickStatus(){ $('#sclock').textContent = new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}); }
-tickStatus();
-setInterval(tickStatus, 20000);
-
 renderHome();
+applyAll();
 })();
 </script>
 </body>
