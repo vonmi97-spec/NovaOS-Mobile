@@ -11,7 +11,7 @@
 html,body{margin:0;height:100%;overflow:hidden}
 body{background:#050508;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);display:flex;justify-content:center}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#phone{width:100%;height:100vh;height:100dvh;position:relative;overflow:hidden;display:flex;flex-direction:column;
+#phone{width:100%;height:100vh;height:100dvh;position:relative;overflow:hidden;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;
   background:radial-gradient(120% 60% at 20% 0%,color-mix(in srgb,var(--accent) 40%,#0c0d14),#0c0d14 65%);
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 @media (min-width:600px){#phone{max-width:420px}}
@@ -41,7 +41,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .btn svg,.iconbtn svg{width:18px;height:18px;flex:none}
 .iconbtn{background:rgba(255,255,255,.08);border:0;color:var(--text);width:38px;height:38px;border-radius:12px;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
 .grow{flex:1;min-width:0}
-input,textarea,select{width:100%;background:var(--card);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;font:inherit}
+input,textarea,select{user-select:text;-webkit-user-select:text;width:100%;background:var(--card);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;font:inherit}
 textarea{min-height:40vh;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 input[type=range]{accent-color:var(--accent);padding:0;background:none;border:0;width:auto;flex:1}
 .row{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
@@ -64,7 +64,7 @@ input[type=range]{accent-color:var(--accent);padding:0;background:none;border:0;
 /* Centre de contrôle */
 #cc{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
 #cc.open{opacity:1;pointer-events:auto}
-#ccp{position:absolute;top:36px;width:min(350px,calc(100% - 20px));background:rgba(30,31,42,.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:32px;padding:14px;max-height:calc(100% - 50px);overflow:auto;transform:translateY(-14px) scale(.96);opacity:0;transition:transform .22s ease,opacity .22s ease}
+#ccp{touch-action:none;position:absolute;top:36px;width:min(350px,calc(100% - 20px));background:rgba(30,31,42,.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:32px;padding:14px;max-height:calc(100% - 50px);overflow:auto;transform:translateY(-14px) scale(.96);opacity:0;transition:transform .22s ease,opacity .22s ease}
 #ccp.r{right:10px;transform-origin:top right}
 #ccp.l{left:10px;transform-origin:top left}
 #cc.open #ccp{transform:none;opacity:1}
@@ -818,11 +818,15 @@ function closeCC(){ $('#cc').classList.remove('open'); }
 
 /* Gestes : haut-gauche = notifications, haut-droite = centre de contrôle, glisser vers le haut depuis le bas = tiroir d'applis */
 const phone = $('#phone');
-let sy = null, sx = null;
-phone.addEventListener('pointerdown', e => { sy = e.clientY; sx = e.clientX; });
-phone.addEventListener('pointerup', e => {
-  if (sy === null) return;
-  const dy = e.clientY - sy, W = phone.clientWidth, H = phone.clientHeight;
+let sy = null, sx = null, lastY = null;
+phone.addEventListener('pointerdown', e => { sy = e.clientY; sx = e.clientX; lastY = e.clientY; });
+phone.addEventListener('pointermove', e => { if (sy !== null) lastY = e.clientY; });
+// Un glissement sur une zone défilable envoie pointercancel (et non pointerup) : on traite les deux.
+phone.addEventListener('pointerup', e => finishGesture(e.clientY));
+phone.addEventListener('pointercancel', () => finishGesture(lastY));
+function finishGesture(endY){
+  if (sy === null || endY === null) { sy = null; return; }
+  const dy = endY - sy, W = phone.clientWidth, H = phone.clientHeight;
   const lockOpen = $('#lock').style.display === 'flex';
   const ccOpen = $('#cc').classList.contains('open');
   const nOpen = $('#notif').classList.contains('open');
@@ -835,7 +839,7 @@ phone.addEventListener('pointerup', e => {
   else if (dOpen && dy > 60) closeDrawer();
   else if (!dOpen && !ccOpen && !nOpen && !sheetOpen && sy > H - 170 && dy < -60) openDrawer();
   sy = null;
-});
+}
 
 /* ---------- Notifications ---------- */
 function renderNotif(){
