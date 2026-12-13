@@ -49,6 +49,9 @@ public class MainActivity extends Activity {
             }
         });
 
+        // Pont vers Messages et Mail d'Android (objet « NovaBridge » côté page).
+        webView.addJavascriptInterface(new NovaBridge(this), "NovaBridge");
+
         webView.loadUrl("file:///android_asset/index.html");
         setContentView(webView);
     }

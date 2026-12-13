@@ -119,7 +119,9 @@ const ICONS = {
   home:'<path d="M4 11l8-7 8 7v9H4z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
-  check:'<path d="M5 12l5 5 9-10"/>'
+  check:'<path d="M5 12l5 5 9-10"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.plus}</svg>`;
 const PALETTE = ['#7c5cff','#3ecf8e','#ff6b8b','#4aa3ff','#f5b942','#ff9f43','#38bdf8','#a57cff','#8b90b0','#e5484d'];
@@ -175,6 +177,8 @@ const APPS = {
   notes:    {name:'Notes',        icon:'notes',    c:'#f5b942', builtin:true, render: renderNotes},
   calc:     {name:'Calculatrice', icon:'calc',     c:'#3ecf8e', builtin:true, render: renderCalc},
   clock:    {name:'Horloge',      icon:'clock',    c:'#4aa3ff', builtin:true, render: renderClock},
+  messages: {name:'Messages',      icon:'chat',     c:'#3ecf8e', builtin:true, render: renderMessages},
+  mail:     {name:'Mail',          icon:'mail',     c:'#4aa3ff', builtin:true, render: renderMail},
   files:    {name:'Fichiers',     icon:'files',    c:'#38bdf8', builtin:true, render: renderFiles},
   settings: {name:'Réglages',     icon:'settings', c:'#8b90b0', builtin:true, render: renderSettings},
   store:    {name:'Store',        icon:'store',    c:'#ff6b8b', builtin:true, render: renderStore},
@@ -203,7 +207,7 @@ function appGlyph(id, cls){
 
 /* ---------- Accueil et dock ---------- */
 function renderDock(){
-  $('#dock').innerHTML = ['notes','calc','files','store'].map(id =>
+  $('#dock').innerHTML = ['messages','mail','files','store'].map(id =>
     `<button class="app" data-open="${id}" aria-label="${esc(APPS[id].name)}">${appGlyph(id)}</button>`).join('');
 }
 function renderHome(){
@@ -523,6 +527,158 @@ function renderAbout(body){
     <p><strong>NovaOS Mobile</strong> est une interface de téléphone inspirée de NovaOS, un système d’exploitation qui fonctionne dans le navigateur.</p>
     <p class="muted">Fichiers : les paquets .nova s’installent comme des APK. Le centre de contrôle s’ouvre en glissant depuis le haut de l’écran.</p>
     <p class="muted">Simulé pour l’instant : le Wi‑Fi, le Bluetooth, la lampe, la musique et le catalogue du Store. Les paquets s’exécutent dans un cadre isolé.</p></div>`;
+}
+
+
+/* ---------- Pont natif (APK Android) ---------- */
+function native(fn, ...args){
+  const b = window.NovaBridge;
+  if (b && typeof b[fn] === 'function') { b[fn](...args); return true; }
+  return false;
+}
+const nativeNote = () => window.NovaBridge ? '' : '<p class="muted center">L’envoi réel vers Messages ou Mail est disponible dans l’application Android (APK).</p>';
+
+/* ---------- Messages ---------- */
+let msgs = load('msgs', null) || seedMsgs();
+let curConv = null; // null = liste, 'new' = nouveau message, sinon index
+function seedMsgs(){
+  return [
+    {id:'c1', name:'Camille', number:'+33 6 00 00 00 01', items:[{me:false, text:'Tu passes ce soir ?'}, {me:true, text:'Oui, vers 20 h !'}]},
+    {id:'c2', name:'Équipe basket', number:'+33 6 00 00 00 02', items:[{me:false, text:'Match samedi à 15 h, pensez aux maillots.'}]}
+  ];
+}
+const saveMsgs = () => save('msgs', msgs);
+
+function renderMessages(body){
+  const draw = () => {
+    if (curConv === null) {
+      body.innerHTML = `<button class="btn" id="nm" style="width:100%;margin-bottom:12px">${icon('plus')} Nouveau message</button>` +
+        (msgs.length ? msgs.map((c, i) => {
+          const last = c.items[c.items.length - 1];
+          return `<div class="row" data-c="${i}" style="cursor:pointer"><div class="fico" style="--c:#3ecf8e">${icon('chat')}</div>
+            <div class="grow"><div>${esc(c.name)}</div><div class="muted">${esc(last ? last.text : '')}</div></div></div>`;
+        }).join('') : '<p class="muted center">Aucune conversation.</p>');
+      body.querySelector('#nm').onclick = () => { curConv = 'new'; draw(); };
+      body.querySelectorAll('[data-c]').forEach(r => r.onclick = () => { curConv = +r.dataset.c; draw(); });
+      return;
+    }
+    if (curConv === 'new') {
+      body.innerHTML = `<div class="flex" style="justify-content:space-between;margin-bottom:10px"><button class="btn ghost" id="bk">${icon('back')} Retour</button></div>
+        <input id="to" placeholder="Nom ou numéro" style="margin-bottom:10px">
+        <div class="flex"><input id="tx" placeholder="Message" style="flex:1"><button class="btn" id="ok">${icon('check')}</button></div>
+        <div class="flex" style="margin-top:10px"><button class="btn ghost" id="nat">Envoyer par SMS natif</button></div>${nativeNote()}`;
+      body.querySelector('#bk').onclick = () => { curConv = null; draw(); };
+      body.querySelector('#ok').onclick = () => {
+        const to = body.querySelector('#to').value.trim(), tx = body.querySelector('#tx').value.trim();
+        if (!to || !tx) return;
+        msgs.unshift({id:uid(), name:to, number:to, items:[{me:true, text:tx}]});
+        saveMsgs(); curConv = 0; draw();
+      };
+      body.querySelector('#nat').onclick = () => {
+        const to = body.querySelector('#to').value.trim(), tx = body.querySelector('#tx').value.trim();
+        if (to && tx) native('openSms', to, tx);
+      };
+      return;
+    }
+    const c = msgs[curConv];
+    if (!c) { curConv = null; return draw(); }
+    body.innerHTML = `<div class="flex" style="justify-content:space-between;margin-bottom:10px"><button class="btn ghost" id="bk">${icon('back')} Retour</button>
+        <div class="muted">${esc(c.name)}</div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">${c.items.map(m =>
+        `<div style="align-self:${m.me ? 'flex-end' : 'flex-start'};max-width:78%;padding:10px 14px;border-radius:18px;background:${m.me ? 'var(--accent)' : 'var(--card)'};color:#fff">${esc(m.text)}</div>`).join('')}</div>
+      <div class="flex"><input id="mt" placeholder="Message" style="flex:1"><button class="btn" id="ms">${icon('check')}</button></div>
+      <div class="flex" style="margin-top:10px"><button class="btn ghost" id="nat">Envoyer par SMS natif</button></div>${nativeNote()}`;
+    body.querySelector('#bk').onclick = () => { curConv = null; draw(); };
+    body.querySelector('#ms').onclick = () => {
+      const t = body.querySelector('#mt').value.trim();
+      if (!t) return;
+      c.items.push({me:true, text:t}); saveMsgs(); draw();
+    };
+    body.querySelector('#nat').onclick = () => {
+      const t = body.querySelector('#mt').value.trim();
+      if (!t) return;
+      if (native('openSms', c.number, t)) { c.items.push({me:true, text:t}); saveMsgs(); draw(); }
+    };
+  };
+  draw();
+}
+
+/* ---------- Mail ---------- */
+let mails = load('mails', null) || seedMails();
+let mailFolder = 'inbox', mailMode = 'list', mailOpen = null, mailDraft = null;
+function seedMails(){
+  return [
+    {id:'m1', folder:'inbox', from:'Support NovaOS <support@example.com>', to:'moi@example.com', subject:'Bienvenue dans NovaOS Mobile',
+     body:'Merci d’avoir installé NovaOS Mobile. Tes fichiers, notes et messages restent sur ce téléphone.', read:false, t:Date.now() - 3600000},
+    {id:'m2', folder:'inbox', from:'Club <contact@example.com>', to:'moi@example.com', subject:'Convocation match de samedi',
+     body:'Rendez-vous à 14 h 15 au gymnase. Merci de confirmer ta présence.', read:true, t:Date.now() - 86400000}
+  ];
+}
+const saveMails = () => save('mails', mails);
+
+function renderMail(body){
+  const draw = () => {
+    if (mailMode === 'list') return mailList();
+    if (mailMode === 'read') return mailRead();
+    return mailCompose();
+  };
+  function mailList(){
+    const items = mails.filter(m => m.folder === mailFolder).sort((a, b) => b.t - a.t);
+    body.innerHTML = `<div class="flex" style="justify-content:space-between;margin-bottom:12px">
+        <div class="flex" style="justify-content:flex-start;gap:6px">
+          <button class="btn ${mailFolder === 'inbox' ? '' : 'ghost'}" data-f="inbox">Reçus</button>
+          <button class="btn ${mailFolder === 'sent' ? '' : 'ghost'}" data-f="sent">Envoyés</button></div>
+        <button class="btn" id="cw">${icon('plus')} Écrire</button></div>` +
+      (items.length ? items.map(m => `<div class="row" data-m="${m.id}" style="cursor:pointer"><div class="fico" style="--c:#4aa3ff">${icon('mail')}</div>
+        <div class="grow"><div style="font-weight:${m.read ? 400 : 700}">${esc(mailFolder === 'inbox' ? m.from : 'À : ' + m.to)}</div>
+        <div>${esc(m.subject)}</div><div class="muted">${esc(m.body.slice(0, 70))}</div></div></div>`).join('')
+        : '<p class="muted center">Aucun message.</p>');
+    body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { mailFolder = b.dataset.f; draw(); });
+    body.querySelector('#cw').onclick = () => { mailDraft = null; mailMode = 'compose'; draw(); };
+    body.querySelectorAll('[data-m]').forEach(r => r.onclick = () => {
+      const m = mails.find(x => x.id === r.dataset.m);
+      if (!m) return;
+      m.read = true; saveMails(); mailOpen = m.id; mailMode = 'read'; draw();
+    });
+  }
+  function mailRead(){
+    const m = mails.find(x => x.id === mailOpen);
+    if (!m) { mailMode = 'list'; return draw(); }
+    body.innerHTML = `<div class="flex" style="justify-content:space-between;margin-bottom:12px">
+        <button class="btn ghost" id="bk">${icon('back')} Retour</button>
+        <button class="iconbtn" id="dl" aria-label="Supprimer">${icon('trash')}</button></div>
+      <h3 style="margin:4px 0 8px">${esc(m.subject)}</h3>
+      <div class="muted" style="margin-bottom:12px;line-height:1.5">De : ${esc(m.from)}<br>À : ${esc(m.to)}</div>
+      <div class="row" style="white-space:pre-wrap;line-height:1.5;display:block">${esc(m.body)}</div>
+      <div class="flex"><button class="btn" id="rp">Répondre</button></div>`;
+    body.querySelector('#bk').onclick = () => { mailMode = 'list'; draw(); };
+    body.querySelector('#dl').onclick = () => { mails = mails.filter(x => x.id !== m.id); saveMails(); mailMode = 'list'; draw(); };
+    body.querySelector('#rp').onclick = () => {
+      mailDraft = {to:(m.from.match(/<(.+)>/) || [0, m.from])[1], subject:'Re: ' + m.subject, body:''};
+      mailMode = 'compose'; draw();
+    };
+  }
+  function mailCompose(){
+    const d = mailDraft || {to:'', subject:'', body:''};
+    body.innerHTML = `<div class="flex" style="justify-content:space-between;margin-bottom:10px">
+        <button class="btn ghost" id="bk">${icon('back')} Annuler</button>
+        <button class="btn" id="snd">${icon('check')} Envoyer</button></div>
+      <input id="to" placeholder="Destinataire" value="${esc(d.to)}" style="margin-bottom:10px">
+      <input id="sj" placeholder="Objet" value="${esc(d.subject)}" style="margin-bottom:10px">
+      <textarea id="bd" placeholder="Message">${esc(d.body)}</textarea>
+      <div class="flex" style="margin-top:10px"><button class="btn ghost" id="nat">Ouvrir dans l’appli Mail</button></div>${nativeNote()}`;
+    const read = () => ({to:body.querySelector('#to').value.trim(), subject:body.querySelector('#sj').value.trim(), body:body.querySelector('#bd').value});
+    body.querySelector('#bk').onclick = () => { mailDraft = null; mailMode = 'list'; draw(); };
+    body.querySelector('#snd').onclick = () => {
+      const f = read();
+      if (!f.to) return;
+      mails.unshift({id:uid(), folder:'sent', from:'moi@example.com', to:f.to, subject:f.subject || '(sans objet)', body:f.body, read:true, t:Date.now()});
+      saveMails(); native('openMail', f.to, f.subject, f.body);
+      mailDraft = null; mailMode = 'list'; mailFolder = 'sent'; draw();
+    };
+    body.querySelector('#nat').onclick = () => { const f = read(); if (f.to) native('openMail', f.to, f.subject, f.body); };
+  }
+  draw();
 }
 
 /* ---------- Centre de contrôle ---------- */
