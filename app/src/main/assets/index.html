@@ -576,7 +576,7 @@ function renderMessages(body){
       body.innerHTML = `<button class="btn" id="nm" style="width:100%;margin-bottom:12px">${icon('plus')} Nouveau message</button>` +
         (msgs.length ? msgs.map((c, i) => {
           const last = c.items[c.items.length - 1];
-          return `<div class="row" data-c="${i}" style="cursor:pointer"><div class="fico" style="--c:#3ecf8e">${icon('chat')}</div>
+          return `<div class="row" data-c="${i}" style="cursor:pointer"><div class="fico" style="--c:#3ecf8e">${icon('messages')}</div>
             <div class="grow"><div>${esc(c.name)}</div><div class="muted">${esc(last ? last.text : '')}</div></div></div>`;
         }).join('') : '<p class="muted center">Aucune conversation.</p>');
       body.querySelector('#nm').onclick = () => { curConv = 'new'; draw(); };
@@ -730,7 +730,7 @@ function renderCC(){
     <div class="slider">${icon('volume')}<input type="range" id="vol" min="0" max="100" value="${S.vol}"></div>
     <div class="cmedia">Aucune lecture en cours</div>
     <div class="cfoot">
-      <div class="flex" style="gap:8px;justify-content:flex-start"><button class="iconbtn" data-ccapp="notes" aria-label="Notes">${icon('notes')}</button><button class="iconbtn" data-ccapp="files" aria-label="Fichiers">${icon('files')}</button><button class="iconbtn" data-ccapp="messages" aria-label="Messages">${icon('chat')}</button></div>
+      <div class="flex" style="gap:8px;justify-content:flex-start"><button class="iconbtn" data-ccapp="notes" aria-label="Notes">${icon('notes')}</button><button class="iconbtn" data-ccapp="files" aria-label="Fichiers">${icon('files')}</button><button class="iconbtn" data-ccapp="messages" aria-label="Messages">${icon('messages')}</button></div>
       <button class="iconbtn" data-ccapp="settings" aria-label="Réglages">${icon('settings')}</button>
     </div>`;
   ccp.querySelectorAll('[data-tile]').forEach(b => b.onclick = () => {
