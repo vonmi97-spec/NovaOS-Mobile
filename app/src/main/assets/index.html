@@ -88,6 +88,24 @@ input[type=range]{accent-color:var(--accent);padding:0;background:none;border:0;
 .cmedia{background:rgba(255,255,255,.08);border-radius:22px;padding:12px 14px;margin-top:10px;font-size:13px;color:var(--muted)}
 .cfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
 .cfoot .iconbtn{width:44px;height:44px;border-radius:50%}
+.ov{position:absolute;inset:0;z-index:18;background:rgba(0,0,0,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.open{opacity:1;pointer-events:auto}
+.ovp{position:absolute;left:10px;right:10px;top:36px;background:rgba(30,31,42,.95);border-radius:30px;padding:16px;max-height:calc(100% - 50px);overflow:auto;transform:translateY(-14px);transition:transform .22s}
+.ov.open .ovp{transform:none}
+.nrow{display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:rgba(255,255,255,.07);margin-bottom:8px}
+.dpanel{position:absolute;left:0;right:0;top:40px;bottom:0;background:rgba(12,13,20,.97);border-radius:30px 30px 0 0;padding:16px 14px;overflow:auto}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;margin-top:12px}
+.rcard{background:rgba(255,255,255,.08);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:center;cursor:pointer;font-size:13px}
+#navpill{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:140px;height:24px;z-index:23;cursor:pointer}
+#navpill::after{content:"";position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:120px;height:5px;border-radius:3px;background:rgba(255,255,255,.6)}
+#lock{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;padding:70px 20px 34px;background:linear-gradient(180deg,#1b1640,#0c0d14)}
+.lkt{font-size:88px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
+.kp{display:grid;grid-template-columns:repeat(3,70px);gap:14px;margin-top:10px}
+.kp button{width:70px;height:70px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;cursor:pointer}
+.kp span{width:70px;height:70px}
+.dots{display:flex;gap:14px;margin:24px 0 6px}
+.dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;display:block}
+.dots i.f{background:#fff}
 #flash{display:none;position:absolute;inset:0;z-index:25;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,.08))}
 </style>
 </head>
@@ -98,9 +116,19 @@ input[type=range]{accent-color:var(--accent);padding:0;background:none;border:0;
     <div class="sheet" id="sheet"></div>
     <div id="cc"><div id="ccp"></div></div>
     <div id="grab"></div>
+    <div id="notif" class="ov"><div class="ovp" id="notifp"></div></div>
+    <div id="drawer" class="ov"><div class="dpanel"><input id="dq" placeholder="Rechercher une appli" style="margin-bottom:6px"><div class="dgrid" id="dgrid"></div></div></div>
+    <div id="recents" class="ov"><div class="ovp"><div class="flex" style="justify-content:space-between;margin-bottom:12px"><b style="font-size:17px">Applis récentes</b><button class="btn ghost" id="rclr">Tout effacer</button></div><div id="rlist" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div></div></div>
     <div id="flash"></div>
   </main>
   <nav class="dock" id="dock"></nav>
+  <div id="navpill"></div>
+  <div id="lock">
+    <div class="lkt" id="lkt"></div>
+    <div class="muted" id="lkd" style="font-size:16px;margin-top:8px"></div>
+    <div id="lkpad" style="width:100%;display:flex;flex-direction:column;align-items:center;margin-top:auto"></div>
+    <p class="muted" id="lkhint" style="margin:auto 0 0">Glisse vers le haut pour déverrouiller</p>
+  </div>
 </div>
 <script>
 (function(){
@@ -137,6 +165,7 @@ const ICONS = {
   home:'<path d="M4 11l8-7 8 7v9H4z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   chevron:'<path d="M9 6l6 6-6 6"/>',
   check:'<path d="M5 12l5 5 9-10"/>'
 };
@@ -149,7 +178,12 @@ const DEMO_PKG = {
   html:`<!doctype html><html><body style="font-family:system-ui;background:#0c0d14;color:#eef0ff;display:grid;place-items:center;height:100vh;margin:0"><div style="text-align:center"><div id="n" style="font-size:72px">0</div><button id="b" style="font-size:20px;padding:12px 24px;border:0;border-radius:14px;background:#3ecf8e;color:#fff">+1</button></div><script>let c=0;const o=document.getElementById("n");document.getElementById("b").onclick=()=>{o.textContent=++c};<\/script></body></html>`
 };
 
-let S = Object.assign({accent:'#7c5cff', colors:{}, bri:100, vol:60, ccSide:'right', net:'Maison'}, load('state', {}));
+let S = Object.assign({accent:'#7c5cff', colors:{}, bri:100, vol:60, ccSide:'right', net:'Maison', recent:[], wall:0, pin:'', h24:true, notifOn:true}, load('state', {}));
+let notifs = load('notifs', null) || [
+  {id:'n1', app:'mail', title:'Support NovaOS', text:'Bienvenue dans NovaOS Mobile', t:Date.now() - 3600000},
+  {id:'n2', app:'messages', title:'Camille', text:'Tu passes ce soir ?', t:Date.now() - 1800000},
+  {id:'n3', app:'store', title:'Store', text:'Chronomètre : mise à jour disponible (démo)', t:Date.now() - 600000}
+];
 S.cc = Object.assign({}, DEFAULT_CC, S.cc || {});
 let notes = load('notes', []);
 let installed = load('installed', []);
@@ -173,6 +207,7 @@ const savePkgs = () => save('pkgs', pkgs);
 const uid = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 function applyAll(){
+  $('#phone').style.background = WALLS[S.wall || 0];
   document.documentElement.style.setProperty('--accent', S.accent);
   $('#phone').style.filter = `brightness(${S.bri / 100})`;
   $('#flash').style.display = S.cc.flash ? 'block' : 'none';
@@ -180,7 +215,7 @@ function applyAll(){
 
 function tickClock(){
   const n = new Date();
-  const hm = n.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  const hm = n.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit', hour12: !S.h24});
   const dt = n.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
   ['#wc', '#ccc'].forEach(s => { const el = $(s); if (el) el.textContent = hm; });
   ['#wd', '#ccd'].forEach(s => { const el = $(s); if (el) el.textContent = dt; });
@@ -239,6 +274,8 @@ function renderHome(){
 function openApp(id){
   const d = appDef(id);
   if (!d) return;
+  S.recent = [id, ...(S.recent || []).filter(x => x !== id)].slice(0, 8);
+  saveState();
   closeTimers();
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="bar"><button class="iconbtn" data-home aria-label="Retour">${icon('back')}</button>
@@ -514,11 +551,25 @@ function renderSettings(body){
     <div class="sec">Centre de contrôle</div>
     <div class="row"><div class="grow">Côté d’ouverture</div>
       <div class="flex" style="gap:6px"><button class="btn ${S.ccSide === 'left' ? '' : 'ghost'}" data-side="left">Gauche</button><button class="btn ${S.ccSide === 'left' ? 'ghost' : ''}" data-side="right">Droite</button></div></div>
+    <div class="sec">Fond d’écran</div>
+    <div class="row"><div class="grow flex" style="justify-content:flex-start;gap:10px">${WALL_SW.map((w, i) =>
+      `<span class="swatch ${S.wall === i ? 'on' : ''}" data-wall="${i}" style="background:${w};width:52px;height:52px"></span>`).join('')}</div></div>
+    <div class="sec">Sécurité et affichage</div>
+    <div class="row"><div class="grow">Code de verrouillage (1234)</div><button class="btn ${S.pin ? '' : 'ghost'}" id="pin">${S.pin ? 'Activé' : 'Désactivé'}</button></div>
+    <div class="row"><div class="grow">Format 24 h</div><button class="btn ${S.h24 ? '' : 'ghost'}" id="h24">${S.h24 ? 'Activé' : 'Désactivé'}</button></div>
+    <div class="row"><div class="grow">Notifications</div><button class="btn ${S.notifOn ? '' : 'ghost'}" id="notifT">${S.notifOn ? 'Activées' : 'Désactivées'}</button></div>
+    <div class="sec">Stockage</div>
+    <div class="row"><div class="grow"><div>Fichiers et paquets</div><div class="muted">${fs.length} éléments · ${Math.max(1, Math.round(JSON.stringify(fs).length / 1024))} Ko</div></div></div>
+    <div class="row"><div class="grow"><div>Applications</div><div class="muted">${Object.keys(pkgs).length} paquet(s) .nova · ${installed.length} du Store</div></div></div>
     <div class="sec">Système</div>
     <div class="row"><div class="grow"><div>Réinitialiser le système</div><div class="muted">Efface notes, apps, fichiers et réglages.</div></div><button class="btn ghost" id="reset">Effacer</button></div>`;
   body.querySelectorAll('[data-acc]').forEach(s => s.onclick = () => { S.accent = s.dataset.acc; saveState(); applyAll(); renderSettings(body); });
   body.querySelectorAll('[data-app]').forEach(s => s.onclick = () => { S.colors[s.dataset.app] = s.dataset.col; saveState(); renderHome(); renderSettings(body); });
   body.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { S.ccSide = b.dataset.side; saveState(); renderSettings(body); });
+  body.querySelectorAll('[data-wall]').forEach(b => b.onclick = () => { S.wall = +b.dataset.wall; saveState(); applyAll(); renderSettings(body); });
+  body.querySelector('#pin').onclick = () => { S.pin = S.pin ? '' : '1234'; saveState(); renderSettings(body); };
+  body.querySelector('#h24').onclick = () => { S.h24 = !S.h24; saveState(); tickClock(); renderSettings(body); };
+  body.querySelector('#notifT').onclick = () => { S.notifOn = !S.notifOn; saveState(); renderSettings(body); };
   let armed = false;
   body.querySelector('#reset').onclick = e => {
     if (!armed) { armed = true; e.currentTarget.textContent = 'Confirmer'; e.currentTarget.className = 'btn danger'; return; }
@@ -703,6 +754,16 @@ function renderMail(body){
 }
 
 /* ---------- Centre de contrôle ---------- */
+const WALLS = [
+  'radial-gradient(120% 60% at 20% 0%,color-mix(in srgb,var(--accent) 40%,#0c0d14),#0c0d14 65%)',
+  'linear-gradient(160deg,#0f2027 0%,#203a43 50%,#2c5364 100%)',
+  'linear-gradient(160deg,#2b1055 0%,#7597de 100%)',
+  'linear-gradient(160deg,#134e5e 0%,#71b280 100%)'
+];
+const WALL_SW = [
+  'linear-gradient(150deg,#7c5cff,#0c0d14)', 'linear-gradient(160deg,#0f2027,#2c5364)',
+  'linear-gradient(160deg,#2b1055,#7597de)', 'linear-gradient(160deg,#134e5e,#71b280)'
+];
 const NETS = ['Maison', 'Bouygues Box (démo)', 'Invité'];
 let netOpen = false;
 function renderCC(){
@@ -731,6 +792,7 @@ function renderCC(){
     <div class="cmedia">Aucune lecture en cours</div>
     <div class="cfoot">
       <div class="flex" style="gap:8px;justify-content:flex-start"><button class="iconbtn" data-ccapp="notes" aria-label="Notes">${icon('notes')}</button><button class="iconbtn" data-ccapp="files" aria-label="Fichiers">${icon('files')}</button><button class="iconbtn" data-ccapp="messages" aria-label="Messages">${icon('messages')}</button></div>
+      <button class="iconbtn" data-lock aria-label="Verrouiller">${icon('lock')}</button>
       <button class="iconbtn" data-ccapp="settings" aria-label="Réglages">${icon('settings')}</button>
     </div>`;
   ccp.querySelectorAll('[data-tile]').forEach(b => b.onclick = () => {
@@ -747,35 +809,115 @@ function renderCC(){
   });
   ccp.querySelector('#bri').oninput = e => { S.bri = +e.target.value; applyAll(); saveState(); };
   ccp.querySelector('#vol').oninput = e => { S.vol = +e.target.value; saveState(); };
+  const lk = ccp.querySelector('[data-lock]'); if (lk) lk.onclick = () => { closeCC(); renderLock(); };
   ccp.querySelectorAll('[data-ccapp]').forEach(b => b.onclick = () => { closeCC(); openApp(b.dataset.ccapp); });
   tickClock();
 }
 function openCC(){ renderCC(); $('#cc').classList.add('open'); }
 function closeCC(){ $('#cc').classList.remove('open'); }
 
-/* Geste : glisser vers le bas depuis le haut ouvre le centre, glisser vers le haut le ferme */
+/* Gestes : haut-gauche = notifications, haut-droite = centre de contrôle, glisser vers le haut depuis le bas = tiroir d'applis */
 const phone = $('#phone');
-let startY = null, startTop = false;
-phone.addEventListener('pointerdown', e => { startY = e.clientY; startTop = e.clientY < 40; });
+let sy = null, sx = null;
+phone.addEventListener('pointerdown', e => { sy = e.clientY; sx = e.clientX; });
 phone.addEventListener('pointerup', e => {
-  if (startY === null) return;
-  const dy = e.clientY - startY;
-  const open = $('#cc').classList.contains('open');
-  if (!open && startTop && dy > 50) openCC();
-  else if (open && dy < -40) closeCC();
-  else if (open && Math.abs(dy) < 6 && e.target.id === 'cc') closeCC();
-  startY = null;
+  if (sy === null) return;
+  const dy = e.clientY - sy, W = phone.clientWidth, H = phone.clientHeight;
+  const lockOpen = $('#lock').style.display === 'flex';
+  const ccOpen = $('#cc').classList.contains('open');
+  const nOpen = $('#notif').classList.contains('open');
+  const dOpen = $('#drawer').classList.contains('open');
+  const sheetOpen = $('#sheet').classList.contains('open');
+  if (lockOpen) { if (!S.pin && dy < -80) unlock(); }
+  else if (!ccOpen && !nOpen && !dOpen && sy < 40 && dy > 50) { if (sx < W / 2) openNotif(); else openCC(); }
+  else if (ccOpen && dy < -40) closeCC();
+  else if (nOpen && dy < -40) closeNotif();
+  else if (dOpen && dy > 60) closeDrawer();
+  else if (!dOpen && !ccOpen && !nOpen && !sheetOpen && sy > H - 170 && dy < -60) openDrawer();
+  sy = null;
 });
+
+/* ---------- Notifications ---------- */
+function renderNotif(){
+  const list = $('#notifp');
+  const items = notifs.slice().sort((a, b) => b.t - a.t);
+  list.innerHTML = `<div class="flex" style="justify-content:space-between;margin-bottom:12px"><b style="font-size:17px">Notifications</b><button class="btn ghost" id="nclr">Tout effacer</button></div>` +
+    (S.notifOn && items.length ? items.map(n => `<div class="nrow" data-na="${esc(n.app)}">${appGlyph(n.app, 'ico sm')}
+      <div class="grow"><div style="font-weight:600;font-size:14px">${esc(n.title)}</div><div class="muted">${esc(n.text)}</div></div></div>`).join('')
+      : '<p class="muted center">Aucune notification.</p>');
+  $('#nclr').onclick = () => { notifs = []; save('notifs', notifs); renderNotif(); };
+  list.querySelectorAll('[data-na]').forEach(r => r.onclick = () => { closeNotif(); openApp(r.dataset.na); });
+}
+function openNotif(){ renderNotif(); $('#notif').classList.add('open'); }
+function closeNotif(){ $('#notif').classList.remove('open'); }
+
+/* ---------- Tiroir d'applis (style Android) ---------- */
+function renderDrawer(){
+  const q = ($('#dq').value || '').trim().toLowerCase();
+  const ids = allIds().filter(id => appDef(id).name.toLowerCase().includes(q))
+    .sort((a, b) => appDef(a).name.localeCompare(appDef(b).name, 'fr'));
+  $('#dgrid').innerHTML = ids.map(id => `<button class="app" data-open="${esc(id)}">${appGlyph(id)}<span class="lbl">${esc(appDef(id).name)}</span></button>`).join('')
+    || '<p class="muted">Aucun résultat.</p>';
+}
+function openDrawer(){ closeCC(); closeNotif(); $('#dq').value = ''; renderDrawer(); $('#drawer').classList.add('open'); }
+function closeDrawer(){ $('#drawer').classList.remove('open'); }
+$('#dq').addEventListener('input', renderDrawer);
+
+/* ---------- Applis récentes (style Apple) ---------- */
+function openRecents(){
+  const ids = (S.recent || []).filter(id => appDef(id)).slice(0, 6);
+  $('#rlist').innerHTML = ids.length ? ids.map(id => `<div class="rcard" data-r="${esc(id)}">${appGlyph(id)}<span>${esc(appDef(id).name)}</span></div>`).join('')
+    : '<p class="muted center" style="grid-column:span 2">Aucune appli récente.</p>';
+  $('#rlist').querySelectorAll('[data-r]').forEach(c => c.onclick = () => { $('#recents').classList.remove('open'); openApp(c.dataset.r); });
+  $('#recents').classList.add('open');
+}
+$('#navpill').addEventListener('click', openRecents);
+$('#rclr').addEventListener('click', () => { S.recent = []; saveState(); openRecents(); });
+
+/* ---------- Verrouillage ---------- */
+let pinBuf = '';
+function renderLock(){
+  const L = $('#lock');
+  const n = new Date();
+  $('#lkt').textContent = n.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit', hour12: !S.h24});
+  $('#lkd').textContent = n.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+  pinBuf = '';
+  const pad = $('#lkpad');
+  if (S.pin) {
+    pad.innerHTML = `<div class="dots" id="dots">${'<i></i>'.repeat(4)}</div>
+      <div class="kp">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}">${k}</button>`).join('')}</div>
+      <p class="muted" id="lkerr" style="margin-top:12px;min-height:18px"></p>`;
+    pad.querySelectorAll('[data-k]').forEach(b => b.onclick = () => pinKey(b.dataset.k));
+    $('#lkhint').style.display = 'none';
+  } else {
+    pad.innerHTML = '';
+    $('#lkhint').style.display = '';
+  }
+  L.style.display = 'flex';
+}
+function drawDots(){ const d = $('#dots'); if (d) d.querySelectorAll('i').forEach((el, i) => el.classList.toggle('f', i < pinBuf.length)); }
+function pinKey(k){
+  if (k === '⌫') pinBuf = pinBuf.slice(0, -1);
+  else if (pinBuf.length < 4) pinBuf += k;
+  drawDots();
+  if (pinBuf.length === 4) {
+    if (pinBuf === S.pin) unlock();
+    else { $('#lkerr').textContent = 'Code incorrect'; pinBuf = ''; drawDots(); }
+  }
+}
+function unlock(){ $('#lock').style.display = 'none'; }
 
 /* ---------- Événements ---------- */
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-open]');
-  if (o) { closeCC(); openApp(o.dataset.open); return; }
+  if (o) { closeCC(); closeDrawer(); closeNotif(); openApp(o.dataset.open); return; }
+  if (e.target.classList && e.target.classList.contains('ov')) e.target.classList.remove('open');
   if (e.target.closest('[data-home]')) closeApp();
 });
 
 renderHome();
 applyAll();
+if (S.pin) renderLock();
 })();
 </script>
 </body>
