@@ -20,7 +20,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .widget{padding:0 8px 18px}
 .wclock{font-size:clamp(56px,18vw,84px);font-weight:300;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
 .wdate{color:var(--muted);font-size:16px;margin-top:6px;text-transform:capitalize}
-.grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,1fr);align-content:space-evenly;gap:14px 4px;min-height:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:auto;align-content:start;gap:26px 4px;padding-top:6px}
 .app{background:none;border:0;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;cursor:pointer;padding:0;min-width:0}
 .ico{width:min(15.5vw,64px);height:min(15.5vw,64px);border-radius:20px;display:grid;place-items:center;background:linear-gradient(150deg,color-mix(in srgb,var(--c,#2a2d44) 70%,#fff) 0%,var(--c,#2a2d44) 100%);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);flex:none}
 .ico svg{width:50%;height:50%;color:#fff;stroke-width:2}
@@ -177,7 +177,7 @@ const APPS = {
   notes:    {name:'Notes',        icon:'notes',    c:'#f5b942', builtin:true, render: renderNotes},
   calc:     {name:'Calculatrice', icon:'calc',     c:'#3ecf8e', builtin:true, render: renderCalc},
   clock:    {name:'Horloge',      icon:'clock',    c:'#4aa3ff', builtin:true, render: renderClock},
-  messages: {name:'Messages',      icon:'chat',     c:'#3ecf8e', builtin:true, render: renderMessages},
+  messages: {name:'Messages',      icon:'messages',     c:'#3ecf8e', builtin:true, render: renderMessages},
   mail:     {name:'Mail',          icon:'mail',     c:'#4aa3ff', builtin:true, render: renderMail},
   files:    {name:'Fichiers',     icon:'files',    c:'#38bdf8', builtin:true, render: renderFiles},
   settings: {name:'Réglages',     icon:'settings', c:'#8b90b0', builtin:true, render: renderSettings},
